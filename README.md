@@ -16,6 +16,7 @@ This article covers everything you need to know about parsing prices in Python. 
 
 ## Table of Contents
 
+- [What is price parsing?](#what-is-price-parsing)
 - [Introduction](#introduction)
 - [Parsing Prices With Python Standard Library](#parsing-prices-with-python-standard-library)
     - [Building Regular Expression](#building-regular-expression)
@@ -23,6 +24,23 @@ This article covers everything you need to know about parsing prices in Python. 
     - [`Price` Class](#price-class)
     - [Parsing Price - Simple Cases](#parsing-price---simple-cases)
     - [Parsing Price - Complex Cases](#parsing-price---complex-cases)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn more](#learn-more)
+- [Contacts](#contacts)
+
+## What is price parsing?
+
+Price parsing is turning a price as it appears on a page — `'29,99 €'`, `'$ 9.99'`,
+`'59,90 EUR'` — into two separate, typed values: an amount and a currency.
+
+It sounds trivial and is not. A comma is a decimal separator in one locale and a thousands
+separator in another, the symbol may lead or trail, and the same currency appears as a symbol,
+a code or a local abbreviation. This tutorial builds the regular-expression version first so the
+failure modes are visible, then uses
+[price-parser](https://pypi.org/project/price-parser/), which handles them. It is the step that
+sits between scraping a product page and doing anything numeric with the result.
 
 ## Introduction
 
@@ -252,3 +270,53 @@ Price(amount=Decimal('140600'), currency='$') # Wrong output
 Price(amount=Decimal('140.600'), currency='$') # Correct output
 ```
 
+## Practical use cases
+
+| Use case | What it shows |
+| --- | --- |
+| Currency extraction | The currency symbol or code separated from the number, which is the whole problem |
+| Decimal separators | Comma- and period-separated formats read correctly rather than guessed at |
+| Regex parsing | A standard-library approach, and exactly where it starts to fail |
+| price-parser usage | The `Price` class, and what `amount`, `currency` and `amount_text` each give you |
+| Ambiguous input | `currency_hint` and `decimal_separator` for strings a parser cannot resolve alone |
+| Scraped data cleanup | Raw price text from a product page turned into a `Decimal` you can compare |
+
+## Why choose Oxylabs?
+
+- **Access handled for you:** JavaScript rendering, proxy rotation and traffic challenges are the service's problem, not your code's.
+- **Built for scale:** the same infrastructure behind millions of daily requests, with a 195+ country proxy pool underneath.
+- **Output you can use:** Markdown, HTML, structured JSON or a screenshot, chosen per request.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### Why not just strip non-digits and cast to float?
+
+Because `'1,234'` is either 1234 or 1.234 depending on locale, and floats are the wrong type for money in any case — `price-parser` returns a `Decimal`, which does not accumulate binary rounding error across a sum.
+
+### What does `price-parser` return when it cannot find a currency?
+
+`currency` is `None` and `amount` is still populated where a number was found. Pass `currency_hint` when you know the currency from context, such as the domain the price was scraped from.
+
+### How do I handle a known decimal separator?
+
+Pass `decimal_separator=','` (or `'.'`) to `Price.fromstring`. Without it the library infers, and `'$140,600'` is a case where inference gets it wrong — the example is below.
+
+### Does it work on prices scraped from any site?
+
+It parses the string you give it, so the quality of the input matters. If a page renders its price across several elements, assemble the text first — or have [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877) return structured JSON, where price and currency arrive already separated.
+
+## Learn more
+
+- [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877) — structured product data with price and currency already parsed, and its [documentation](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877)
+- [Date parser tutorial](https://github.com/oxylabs/Date-Parser-Tutorial) — the same problem for dates
+- [How to build a price tracker](https://github.com/oxylabs/how-to-build-a-price-tracker)
+- [Pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877)
+- [Web scraping tutorials](https://github.com/oxylabs/web-scraping-tutorials)
+
+## Contacts
+
+If you have questions or need support, reach out at [support@oxylabs.io](mailto:support@oxylabs.io), through live chat on the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=price-parsing-tutorial&groupid=877), or join our [Discord community](https://discord.gg/Pds3gBmKMH). You can also watch on [YouTube](https://www.youtube.com/@oxylabs) and follow Oxylabs on [GitHub](https://github.com/oxylabs). For enterprise inquiries, contact your dedicated account manager.
